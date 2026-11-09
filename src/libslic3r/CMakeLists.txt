@@ -446,6 +446,14 @@ set(lisbslic3r_sources
     QuadricEdgeCollapse.cpp
     QuadricEdgeCollapse.hpp
     Semver.cpp
+    ShakeTune/InputShaperLimits.cpp
+    ShakeTune/InputShaperLimits.hpp
+    ShakeTune/KlipperReport.cpp
+    ShakeTune/KlipperReport.hpp
+    ShakeTune/MotorResonance.cpp
+    ShakeTune/MotorResonance.hpp
+    ShakeTune/Vibrations.cpp
+    ShakeTune/Vibrations.hpp
     ShortEdgeCollapse.cpp
     ShortEdgeCollapse.hpp
     ShortestPath.cpp
@@ -819,6 +827,11 @@ if (TARGET OpenVDB::openvdb)
     target_link_libraries(libslic3r PRIVATE OpenVDB::openvdb)
     # PUBLIC so code linking libslic3r (e.g. the SLA tests) can tell whether hollowing works.
     target_compile_definitions(libslic3r PUBLIC SLIC3R_HAS_OPENVDB)
+endif()
+# ShakeTune/Vibrations.cpp decodes Shake&Tune's zstd files with the zstd that c-blosc bundles.
+# FindOpenVDB defines Blosc::blosc; link it directly so the dependency is not only transitive.
+if (TARGET Blosc::blosc)
+    target_link_libraries(libslic3r PRIVATE Blosc::blosc)
 endif()
 
 if (SLIC3R_CAD)
