@@ -1887,7 +1887,8 @@ bool PrintObject::invalidate_state_by_config_options(
             || opt_key == "retract_after_outer_wall"
             || opt_key == "spiral_starting_flow_ratio"
             || opt_key == "spiral_finishing_flow_ratio"
-            || opt_key == "motor_resonance_avoidance") {
+            || opt_key == "motor_resonance_avoidance"
+            || opt_key == "motor_resonance_speed_change") {
             invalidated |= m_print->invalidate_step(psGCodeExport);
         } else if (opt_key == "brim_filament_id") {
             // The belt brim is built with the supports and takes its line width from the brim filament's nozzle.
