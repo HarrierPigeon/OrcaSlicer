@@ -2785,6 +2785,16 @@ void Tab::apply_config_from_cache()
     if (m_type == Preset::TYPE_PRINTER)
         was_applied = static_cast<TabPrinter*>(this)->apply_extruder_cnt_from_cache();
 
+    // The edited preset may have come through the switch as it was (a dependent preset that
+    // stayed compatible, a preset kept for a new project): the changes left out of the
+    // transfer go back to the saved values first. After a switch to another preset this is
+    // a no-op, as the edited config already equals the saved one.
+    if (!m_cache_revert_options.empty()) {
+        m_presets->get_edited_preset().config.apply_only(m_presets->get_selected_preset().config, m_cache_revert_options, true);
+        m_cache_revert_options.clear();
+        was_applied = true;
+    }
+
     if (!m_cache_config.empty()) {
         m_presets->get_edited_preset().config.apply_only(m_cache_config, m_cache_options);
         m_cache_config.clear();
@@ -7940,12 +7950,14 @@ bool Tab::may_discard_current_dirty_preset(PresetCollection *presets /*= nullptr
         }
     }
     else if (dlg.transfer_changes()) // move selected changes
-        transfer_dirty_options(presets, dlg.get_selected_options(), no_transfer, no_transfer_variant);
+        transfer_dirty_options(presets, dlg.get_selected_options(), no_transfer, no_transfer_variant,
+                               dlg.get_unselected_options(presets->type()));
 
     return true;
 }
 
-void Tab::transfer_dirty_options(PresetCollection* presets, std::vector<std::string> selected_options, bool no_transfer, bool no_transfer_variant)
+void Tab::transfer_dirty_options(PresetCollection* presets, std::vector<std::string> selected_options, bool no_transfer, bool no_transfer_variant,
+                                 const std::vector<std::string>& unselected_options)
 {
     if (!no_transfer && no_transfer_variant) {
         auto & options_list = wxGetApp().get_tab(presets->type())->m_options_list;
@@ -7983,9 +7995,13 @@ void Tab::transfer_dirty_options(PresetCollection* presets, std::vector<std::str
 
         // copy selected options to the cache from edited preset
         cache_config_diff(selected_options);
+        cache_config_revert(unselected_options);
     }
-    else
-        wxGetApp().get_tab(presets->type())->cache_config_diff(selected_options);
+    else {
+        Tab* tab = wxGetApp().get_tab(presets->type());
+        tab->cache_config_diff(selected_options);
+        tab->cache_config_revert(unselected_options);
+    }
 }
 
 void Tab::clear_pages()

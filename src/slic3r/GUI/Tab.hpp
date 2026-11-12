@@ -302,6 +302,9 @@ protected:
 
 	DynamicPrintConfig 	m_cache_config;
     std::vector<std::string> m_cache_options;
+    // Changes left out of a transfer: put back to the saved value when the cache is applied,
+    // for the case where the edited preset survives the switch (see apply_config_from_cache).
+    std::vector<std::string> m_cache_revert_options;
 
 
 	bool				m_page_switch_running = false;
@@ -527,6 +530,7 @@ public:
 	virtual void	activate_option(const std::string& opt_key, const wxString& category);
     void			apply_searcher();
 	void			cache_config_diff(const std::vector<std::string>& selected_options, const DynamicPrintConfig* config = nullptr);
+	void			cache_config_revert(const std::vector<std::string>& unselected_options) { m_cache_revert_options = unselected_options; }
 	void			apply_config_from_cache();
     void            show_timelapse_warning_dialog();
 
@@ -578,8 +582,10 @@ protected:
 	// The unsaved-changes prompt's Transfer: caches `selected_options` of `presets`' unsaved changes for
 	// the preset selected next, less the options of other extruder variants on a switch to a printer
 	// with other variants (`no_transfer_variant`), which a person is told about in a message box.
+	// `unselected_options`, the changes left unticked, go back to the saved values on the preset if it
+	// comes through the switch as it was.
 	void			transfer_dirty_options(PresetCollection* presets, std::vector<std::string> selected_options, bool no_transfer,
-	                                       bool no_transfer_variant);
+	                                       bool no_transfer_variant, const std::vector<std::string>& unselected_options = {});
 
 	//BBS: GUI refactor
 	// return true if cancelled
