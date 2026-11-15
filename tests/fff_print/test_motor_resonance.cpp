@@ -304,8 +304,13 @@ TEST_CASE("Nearest quiet speed does not exceed the volumetric limit or quicken a
 {
     MotorResonanceAvoider::PathLimits limits = nearest_limits(65., 3000, 20000);
     MotorResonanceAvoider::Config     config = cartesian_band_on_x();
-    SECTION("volumetric limit") { limits.max_speed = 68.; }
-    SECTION("minimum layer time") { config.min_layer_time = 100.; }
+    // Either limit alone keeps the walls below the band.
+    const bool volumetric_limit = GENERATE(true, false);
+    CAPTURE(volumetric_limit);
+    if (volumetric_limit)
+        limits.max_speed = 68.;
+    else
+        config.min_layer_time = 100.;
     MotorResonanceAvoider avoider(config);
     const std::string     out = avoider.process_layer(square_wall(100., 65., limits));
     CAPTURE(out);
