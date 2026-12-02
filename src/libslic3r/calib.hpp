@@ -58,6 +58,11 @@ struct Calib_Params
     // Scale the calibration model to the nozzle diameter and set the layer height accordingly (temp tower / VFA).
     // When false the 0.4 mm / 0.2 mm reference model is printed as-is.
     bool nozzle_based_resize = true;
+    // VFA tower: how motor resonance avoidance (motor_resonance_avoidance) is used. Compare prints a
+    // second tower with it on beside one with it off; vase mode allows one object, so both are
+    // printed as single-wall towers instead.
+    enum class VfaMotorResonance { Off, On, Compare };
+    VfaMotorResonance vfa_motor_resonance = VfaMotorResonance::Off;
 
     CalibMode mode;
 };
@@ -125,6 +130,20 @@ std::vector<double> vfa_candidate_layer_heights(const PresetCollection& prints, 
 // the end speed lowered to a step multiple it reaches; otherwise, or without candidates, Clamped.
 VfaSpeedFit fit_vfa_speed(const Calib_Params& params, const DynamicPrintConfig& printer, const DynamicPrintConfig& print,
                           const DynamicPrintConfig& filament, bool auto_adjust, const std::vector<double>& candidate_layer_heights);
+
+// The VFA tower models, picked by Calib_Params::test_model, under resources/calib/vfa/, and how many
+// 5 mm speed blocks tall each is (the tower is cut to the blocks its speed range needs). Besides
+// Orca's own, fins along chosen directions, from "VFA Test - improved angles" by 3D Printing Elves
+// (GPL-3.0, used with the designer's permission): on a CoreXY, 45 and 135 degrees each run one
+// motor alone, 0 and 90 degrees run both equally.
+struct VfaTestModel
+{
+    const char *file;
+    int         blocks;
+};
+static constexpr VfaTestModel vfa_test_models[] = {
+    { "vfa.drc", 60 }, { "vfa_major_axes.drc", 20 }, { "vfa_0_90.drc", 20 }, { "vfa_45_135.drc", 20 }, { "vfa_30_60.drc", 20 },
+};
 
 enum FlowRatioCalibrationType {
     COMPLETE_CALIBRATION = 0,
