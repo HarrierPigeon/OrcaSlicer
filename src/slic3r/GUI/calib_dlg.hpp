@@ -90,6 +90,8 @@ protected:
 	CheckBox* m_cbPrintNum;
 	TextInput* m_tiBMAccels;
 	TextInput* m_tiBMSpeeds;
+	RadioGroup* m_rbSplitVary;
+	TextInput* m_tiSplitFixedPA;
 
 	Plater* m_plater;
     std::unique_ptr<CalibFilamentSelector> m_filament;
