@@ -4,6 +4,7 @@
 #include "libslic3r/Config.hpp"
 #include "libslic3r/ParameterUtils.hpp"
 #include "libslic3r/PrintConfig.hpp"
+#include "libslic3r/Polyline.hpp"
 #include <cstddef>
 #include <map>
 #include "libslic3r/Technologies.hpp"
@@ -468,6 +469,9 @@ public:
     // the files `entries` names (as the archive's own paths give them) in place of the file list, which shows where
     // `entries` is null.
     void import_zip_archive(const boost::filesystem::path& archive = {}, const std::vector<std::string>* entries = nullptr);
+    // SVG infill art tiled over the current plate at print scale (3D view overlay); an empty list
+    // clears it. Fed by the Process tab while its SVG settings are on screen.
+    void set_svg_infill_preview(const Polylines &lines);
     void import_sl1_archive();
     void extract_config_from_project();
     void load_gcode();
